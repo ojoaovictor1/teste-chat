@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de chat</title>
+
+    <!-- cdn jquery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- socket.io -->
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <form action="" id="chat">
+        <input type="text" name="usuario" placeholder="Digite seu nome">
+        <div class="messages"></div>
+        <input type="text" name="mensagem" placeholder="Digite sua mensagem">
+        <button type="submit">Enviar</button>
+    </form>
+
+    <script type="text/javascript">
+        var socket = io('http://localhost:3000');
+
+        function renderizar_msg(msg) {
+            $('.messages').append('<p><strong>' + msg.usuario + ': </strong>' + msg.mensagem + '</p>');
+        }
+
+        socket.on('recebendo_msg', function(msg) {
+            renderizar_msg(msg);
+        });
+
+        $('#chat').submit(function(e) {
+            e.preventDefault();
+            var usuario = $('input[name="usuario"]').val();
+            var mensagem = $('input[name="mensagem"]').val();
+
+            if (usuario && mensagem) {
+                var obj_msg = {
+                    usuario: usuario,
+                    mensagem: mensagem
+                };
+                renderizar_msg(obj_msg);
+                $('input[name="mensagem"]').val('');
+                socket.emit('mandando_msg', obj_msg);
+            }
+        });
+    </script>
+</body>
+</html>
